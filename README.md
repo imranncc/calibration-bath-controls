@@ -36,3 +36,17 @@ reference ──► subtract ──► PI ──► clamp ──► bath ──�
 [Model and API](docs/model.md) explains the clock. [Design choices](docs/choices.md) gives the competing models and [diagnosis](runbooks/check.md) shows how to reproduce a discrepancy. To try a different sample rate, run `python3 -B -c 'from sweep import compare; print(list(compare(.5, (0, 2, 6))))'`.
 
 All quantities are synthetic. There is no device interface, physiological model, measured calibration, continuous stability guarantee or clinical use.
+
+## Challenge the design
+
+Run `python3 -B -m examples.limits` to test what changes when the plant, clock or sensor differs from the design model. For a 0.4 target, placing the two poles reduces nominal IAE from 1.0431 to 0.7415 s. Across 18 combinations per design, the placed controller misses the four-second confirmation rule five times and the baseline PI misses it four times. Keep both policies in view.
+
+| Question | Experiment |
+| --- | --- |
+| How far can the linear model extrapolate? | [Nonlinear loss and identification](docs/identification.md) |
+| Why does a clock change alter integral action? | [PI design and stability](docs/design.md) |
+| Can a settled measurement hide an error? | [Stress cases and limits](docs/stress.md) |
+| Can another runtime reproduce the state? | [MATLAB checks and trace comparison](docs/native.md) |
+| How would a block model align samples? | [Simulink specification](docs/blocks.md) |
+
+For the independent base MATLAB implementation, start in the repository root and run `addpath('matlab'); check_hold; check_fit; check_place; check_loop; check_study; disp(bath_study)`. It needs no controller toolbox. The Simulink design remains unverified.
